@@ -13,7 +13,7 @@
 
 - **Plattform:** Plattformübergreifendes CLI-/Hintergrund-Tool für **Windows** (`windows-sys` Win32 Registry & `WM_POWERBROADCAST`), **Linux** (`hidapi` `linux-native-basic-udev`, D-Bus via `zbus`, `systemd --user` / XDG) und **macOS** (Apple `IOKit` / `CoreFoundation` FFI & `LaunchAgent`).
 - **Unsafe-Policy:** `unsafe_code = "deny"` in `Cargo.toml`; nur für zwingende OS-FFI-Aufrufe in `src/autostart.rs` (Windows) und `src/power_monitor.rs` (Windows & macOS) mit lokalem `#[allow(unsafe_code)]` und `// SAFETY:`-Kommentar erlaubt (`clippy::undocumented_unsafe_blocks = "deny"`).
-- **Lizenz:** `GPL-2.0-or-later` (wegen portierter OpenRGB-Protokoll-/Gerätetabellen); alle Drittanbieter-Dependencies bleiben permissiv (`deny.toml` + `tests/license_compliance.rs`).
+- **Lizenz:** `GPL-2.0-or-later` (wegen portierter OpenRGB-Protokoll-/Gerätetabellen); alle Drittanbieter-Dependencies bleiben permissiv (`deny.toml` via `cargo-deny`).
 
 ## Build-, Test- & Compliance-Befehle
 
@@ -21,8 +21,7 @@
 - **Formatierung prüfen:** `cargo fmt --all -- --check`
 - **Linting (No-Panic & Safety):** `cargo clippy --all-targets -- -D warnings`
 - **Tests ausführen:** `cargo test --all-targets`
-- **Lizenzprüfung:** `cargo test --test license_compliance` (oder `cargo deny check licenses` via `deny.toml`)
-- **CVE-/Sicherheitsprüfung:** `cargo test --test test_security_advisories` (oder `cargo deny check advisories` via `deny.toml`)
+- **Lizenz-, CVE- & Supply-Chain-Prüfung:** `cargo deny check` (via `deny.toml` & `EmbarkStudios/cargo-deny-action@v2` in CI)
 
 ## Gold-Standard-Referenz
 

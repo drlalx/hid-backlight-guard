@@ -1,5 +1,5 @@
 # Configuration for cargo-deny (https://github.com/EmbarkStudios/cargo-deny).
-# Keep the license allow list in sync with tests/license_compliance.rs.
+# Single source of truth for dependency licenses, advisories, bans, and sources.
 
 [licenses]
 unlicensed = "deny"

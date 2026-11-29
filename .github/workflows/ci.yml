@@ -20,7 +20,7 @@ jobs:
     name: cargo-deny (licenses, advisories, bans, sources)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - uses: EmbarkStudios/cargo-deny-action@v2
 
   test:
@@ -32,7 +32,7 @@ jobs:
         os: [ubuntu-latest, windows-latest, macos-latest]
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
       - name: Install Rust Toolchain
         uses: dtolnay/rust-toolchain@stable
@@ -52,7 +52,7 @@ jobs:
       - name: Clippy (No-Panic & Safety Enforcement)
         run: cargo clippy --all-targets -- -D warnings
 
-      - name: Cargo Test (includes license & advisory checks)
+      - name: Cargo Test
         run: cargo test --all-targets -- --nocapture
 
       - name: Build Release Binary
