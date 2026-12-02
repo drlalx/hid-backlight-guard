@@ -11,6 +11,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Full cross-platform support for **Linux** (pure-Rust `hidapi` via `linux-native-basic-udev`, D-Bus `systemd-logind` + `ScreenSaver` power/display monitor via `zbus`, `systemd --user` / XDG autostart, and `packaging/60-hid-backlight-guard.rules` udev rules) and **macOS** (native `IOKit`/`CoreFoundation` system & display power monitor, `LaunchAgent` autostart, shared HID device access).
 - Multi-OS CI matrix (`ubuntu-latest`, `windows-latest`, `macos-latest`) and cross-platform release artifacts (`x86_64-unknown-linux-musl`, `aarch64-apple-darwin`, `x86_64-apple-darwin`, `x86_64-pc-windows-msvc`, `aarch64-pc-windows-msvc`).
 
+### Changed
+- Use `windows-registry` (`0.101.0`) for safe, `unsafe`-free Windows HKCU `Run` autostart handling and update `windows-sys` to `0.61`.
+
 ## [0.1.0] - 2026-11-24
 
 ### Added

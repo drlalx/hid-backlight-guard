@@ -11,8 +11,8 @@
 
 ## Projekt-Besonderheiten
 
-- **Plattform:** Plattformübergreifendes CLI-/Hintergrund-Tool für **Windows** (`windows-sys` Win32 Registry & `WM_POWERBROADCAST`), **Linux** (`hidapi` `linux-native-basic-udev`, D-Bus via `zbus`, `systemd --user` / XDG) und **macOS** (Apple `IOKit` / `CoreFoundation` FFI & `LaunchAgent`).
-- **Unsafe-Policy:** `unsafe_code = "deny"` in `Cargo.toml`; nur für zwingende OS-FFI-Aufrufe in `src/autostart.rs` (Windows) und `src/power_monitor.rs` (Windows & macOS) mit lokalem `#[allow(unsafe_code)]` und `// SAFETY:`-Kommentar erlaubt (`clippy::undocumented_unsafe_blocks = "deny"`).
+- **Plattform:** Plattformübergreifendes CLI-/Hintergrund-Tool für **Windows** (`windows-registry` für HKCU `Run` Autostart & `windows-sys` für `WM_POWERBROADCAST`), **Linux** (`hidapi` `linux-native-basic-udev`, D-Bus via `zbus`, `systemd --user` / XDG) und **macOS** (Apple `IOKit` / `CoreFoundation` FFI & `LaunchAgent`).
+- **Unsafe-Policy:** `unsafe_code = "deny"` in `Cargo.toml`; nur für zwingende OS-FFI-Aufrufe in `src/power_monitor.rs` (Windows & macOS) mit lokalem `#[allow(unsafe_code)]` und `// SAFETY:`-Kommentar erlaubt (`clippy::undocumented_unsafe_blocks = "deny"`).
 - **Lizenz:** `GPL-2.0-or-later` (wegen portierter OpenRGB-Protokoll-/Gerätetabellen); alle Drittanbieter-Dependencies bleiben permissiv (`deny.toml` via `cargo-deny`).
 
 ## Build-, Test- & Compliance-Befehle

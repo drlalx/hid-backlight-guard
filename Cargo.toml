@@ -6,7 +6,6 @@ rust-version = "1.88"
 authors = ["Alexander Drichel"]
 description = "Lightweight cross-platform pure-Rust daemon that turns peripheral backlights off when the display turns off or the system suspends"
 readme = "README.md"
-homepage = "https://github.com/drlalx/hid-backlight-guard"
 repository = "https://github.com/drlalx/hid-backlight-guard"
 license = "GPL-2.0-or-later"
 keywords = ["hid", "backlight", "razer", "logitech", "rgb"]
@@ -15,15 +14,17 @@ categories = ["command-line-utilities", "hardware-support"]
 [dependencies]
 hidapi = { version = "2.6", default-features = false, features = ["linux-native-basic-udev", "macos-shared-device"] }
 
+[target.'cfg(windows)'.dependencies]
+windows-registry = "0.101"
+
 [target.'cfg(windows)'.dependencies.windows-sys]
-version = "0.59"
+version = "0.61"
 features = [
     "Win32_Foundation",
     "Win32_Graphics_Gdi",
     "Win32_System_Console",
     "Win32_System_LibraryLoader",
     "Win32_System_Power",
-    "Win32_System_Registry",
     "Win32_UI_WindowsAndMessaging",
 ]
 
