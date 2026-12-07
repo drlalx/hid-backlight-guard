@@ -16,3 +16,6 @@ pub mod autostart;
 pub mod backends;
 pub mod device;
 pub mod power_monitor;
+pub mod settings;
+#[cfg(windows)]
+pub mod tray;

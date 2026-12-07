@@ -3,6 +3,7 @@
 //! - Linux: `systemd --user` service with XDG `.desktop` fallback
 //! - macOS: `~/Library/LaunchAgents/com.hid-backlight-guard.plist`
 
+#[cfg(any(target_os = "linux", target_os = "macos", test))]
 use std::path::Path;
 
 use crate::device::GuardError;
@@ -129,6 +130,21 @@ mod platform {
 
         Ok(())
     }
+
+    /// Returns `true` when the Run-key entry exists.
+    pub fn is_autostart_installed() -> bool {
+        windows_registry::CURRENT_USER
+            .open(RUN_SUBKEY)
+            .and_then(|key| key.get_string(VALUE_NAME))
+            .is_ok()
+    }
+}
+
+/// Reports whether the autostart entry is currently registered (Windows tray menu checkmark).
+#[cfg(windows)]
+#[must_use]
+pub fn is_autostart_installed() -> bool {
+    platform::is_autostart_installed()
 }
 
 #[cfg(target_os = "linux")]

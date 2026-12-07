@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <!-- Option B: shield (guard) with a light bulb -->
+  <rect x="0" y="0" width="256" height="256" rx="48" fill="#0F3D3E"/>
+  <path d="M128 36 L200 62 V126 C200 176 168 208 128 222 C88 208 56 176 56 126 V62 Z" fill="#2EC4B6"/>
+  <path d="M128 66 a40 40 0 0 0 -22 74 v10 h44 v-10 a40 40 0 0 0 -22 -74z" fill="#0F3D3E"/>
+  <rect x="112" y="152" width="32" height="8" rx="3" fill="#0F3D3E"/>
+  <rect x="116" y="164" width="24" height="8" rx="3" fill="#0F3D3E"/>
+</svg>

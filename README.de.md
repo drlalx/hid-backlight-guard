@@ -64,6 +64,9 @@ hid-backlight-guard.exe --on --static 255,255,255
 
 # Hintergrund-Überwachung starten (Standard ohne Parameter)
 hid-backlight-guard.exe --background
+# Windows: Tray-Icon im Infobereich mit Einstellungsmenü
+# (Überwachung an/aus, Farbe nach dem Aufwachen, Autostart, Beenden). Einstellungen liegen in
+# %APPDATA%\hid-backlight-guard\settings.ini
 hid-backlight-guard.exe --background --silent
 
 # Windows-Autostart in HKCU\Software\Microsoft\Windows\CurrentVersion\Run verwalten

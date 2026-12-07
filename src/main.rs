@@ -1,5 +1,8 @@
 //! Command-line entry point for `hid-backlight-guard`.
 
+// Release builds use the Windows GUI subsystem so autostart does not open a console window.
+// CLI output still reaches a terminal that started the program (see `attach_parent_console`).
+#![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
 #![cfg_attr(
     test,
     allow(
@@ -239,7 +242,20 @@ fn run() -> Result<(), GuardError> {
     }
 }
 
+/// Attaches to the console of the parent process (e.g. a terminal) if there is one.
+#[cfg(windows)]
+#[allow(unsafe_code)]
+fn attach_parent_console() {
+    use windows_sys::Win32::System::Console::{ATTACH_PARENT_PROCESS, AttachConsole};
+    // SAFETY: `AttachConsole` takes only a process id constant and no pointers; it fails harmlessly
+    // when the parent has no console (autostart, Explorer).
+    let _ = unsafe { AttachConsole(ATTACH_PARENT_PROCESS) };
+}
+
 fn main() -> ExitCode {
+    #[cfg(windows)]
+    attach_parent_console();
+
     match run() {
         Ok(()) => ExitCode::SUCCESS,
         Err(err) => {

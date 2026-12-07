@@ -8,10 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Windows tray icon (notification area) with a settings menu: monitoring on/off, restore color presets (Native, Weiß, Warmweiß, Blau), Autostart toggle, and Beenden. Settings persist in `%APPDATA%\hid-backlight-guard\settings.ini` and apply immediately.
+- Icon design drafts in `assets/icons/` (option A/B/C, SVG + PNG); the tray uses the chosen option A (`assets/icons/tray-32.rgba`), and the Windows executable embeds `assets/icons/app.ico` (via `build.rs`).
 - Full cross-platform support for **Linux** (pure-Rust `hidapi` via `linux-native-basic-udev`, D-Bus `systemd-logind` + `ScreenSaver` power/display monitor via `zbus`, `systemd --user` / XDG autostart, and `packaging/60-hid-backlight-guard.rules` udev rules) and **macOS** (native `IOKit`/`CoreFoundation` system & display power monitor, `LaunchAgent` autostart, shared HID device access).
 - Multi-OS CI matrix (`ubuntu-latest`, `windows-latest`, `macos-latest`) and cross-platform release artifacts (`x86_64-unknown-linux-musl`, `aarch64-apple-darwin`, `x86_64-apple-darwin`, `x86_64-pc-windows-msvc`, `aarch64-pc-windows-msvc`).
 
 ### Changed
+- Release builds on Windows use the GUI subsystem, so autostart no longer opens a console window. CLI output still appears when started from a terminal.
 - Use `windows-registry` (`0.101.0`) for safe, `unsafe`-free Windows HKCU `Run` autostart handling and update `windows-sys` to `0.61`.
 
 ## [0.1.0] - 2026-11-24

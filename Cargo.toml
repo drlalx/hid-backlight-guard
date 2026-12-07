@@ -15,6 +15,7 @@ categories = ["command-line-utilities", "hardware-support"]
 hidapi = { version = "2.6", default-features = false, features = ["linux-native-basic-udev", "macos-shared-device"] }
 
 [target.'cfg(windows)'.dependencies]
+tray-icon = "0.24"
 windows-registry = "0.101"
 
 [target.'cfg(windows)'.dependencies.windows-sys]
@@ -53,3 +54,6 @@ lto = true
 codegen-units = 1
 panic = "abort"
 strip = true
+
+[build-dependencies]
+winres = "0.1.12"

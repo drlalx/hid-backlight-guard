@@ -9,6 +9,7 @@ use hidapi::HidApi;
 
 use crate::backends::discover_all_devices;
 use crate::device::{GuardError, RestoreMode};
+use crate::settings::Settings;
 
 /// Normalized display or system power transition across all supported operating systems.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -55,6 +56,7 @@ impl DisplayStateTracker {
 }
 
 static IS_DISPLAY_OFF: AtomicBool = AtomicBool::new(false);
+static MONITOR_ENABLED: AtomicBool = AtomicBool::new(true);
 static RESTORE_RED: AtomicU8 = AtomicU8::new(0);
 static RESTORE_GREEN: AtomicU8 = AtomicU8::new(0);
 static RESTORE_BLUE: AtomicU8 = AtomicU8::new(0);
@@ -82,6 +84,12 @@ fn current_restore_mode() -> RestoreMode {
     } else {
         RestoreMode::Native
     }
+}
+
+/// Pushes user settings into the running monitor. Takes effect on the next power event.
+pub fn apply_runtime_settings(settings: &Settings) {
+    MONITOR_ENABLED.store(settings.enabled, Ordering::SeqCst);
+    store_restore_mode(settings.restore);
 }
 
 /// Applies backlight OFF or ON across every currently connected device.
@@ -119,6 +127,9 @@ pub fn apply_to_all(turn_on: bool, restore: RestoreMode) -> Result<usize, GuardE
 
 #[cfg(any(windows, target_os = "linux", target_os = "macos"))]
 fn handle_power_event(event: PowerEvent) {
+    if !MONITOR_ENABLED.load(Ordering::SeqCst) {
+        return;
+    }
     let restore = current_restore_mode();
     match event {
         PowerEvent::DisplayOff | PowerEvent::Suspend => {
@@ -141,7 +152,6 @@ fn handle_power_event(event: PowerEvent) {
 #[cfg(windows)]
 mod platform {
     use windows_sys::Win32::Foundation::{HWND, LPARAM, LRESULT, WPARAM};
-    use windows_sys::Win32::System::Console::GetConsoleWindow;
     use windows_sys::Win32::System::LibraryLoader::GetModuleHandleW;
     use windows_sys::Win32::System::Power::{
         HPOWERNOTIFY, POWERBROADCAST_SETTING, RegisterPowerSettingNotification,
@@ -150,8 +160,8 @@ mod platform {
     use windows_sys::Win32::UI::WindowsAndMessaging::{
         CW_USEDEFAULT, CreateWindowExW, DEVICE_NOTIFY_WINDOW_HANDLE, DefWindowProcW,
         DispatchMessageW, GetMessageW, HWND_MESSAGE, MSG, PBT_APMRESUMEAUTOMATIC, PBT_APMSUSPEND,
-        PBT_POWERSETTINGCHANGE, PostQuitMessage, RegisterClassW, SW_HIDE, ShowWindow,
-        TranslateMessage, WM_DESTROY, WM_POWERBROADCAST, WNDCLASSW,
+        PBT_POWERSETTINGCHANGE, PostQuitMessage, RegisterClassW, TranslateMessage, WM_DESTROY,
+        WM_POWERBROADCAST, WNDCLASSW,
     };
     use windows_sys::core::GUID;
 
@@ -224,17 +234,10 @@ mod platform {
         }
     }
 
+    /// The release binary uses the Windows GUI subsystem and therefore never owns a console window,
+    /// so there is nothing to hide here.
     #[allow(unsafe_code)]
-    pub fn run_background_monitor(hide_console: bool) -> Result<(), GuardError> {
-        if hide_console {
-            // SAFETY: `GetConsoleWindow` takes no pointers and returns null if no console is attached.
-            let console = unsafe { GetConsoleWindow() };
-            if !console.is_null() {
-                // SAFETY: `console` was checked non-null above.
-                unsafe { ShowWindow(console, SW_HIDE) };
-            }
-        }
-
+    pub fn run_background_monitor(_hide_console: bool) -> Result<(), GuardError> {
         // SAFETY: Passing null returns the module handle of the current executable.
         let hinstance = unsafe { GetModuleHandleW(std::ptr::null()) };
         let class_name: Vec<u16> = "HidBacklightGuardMsgClass\0".encode_utf16().collect();
@@ -297,6 +300,15 @@ mod platform {
             )
         };
 
+        // The tray lives on this thread so its menu events arrive through the same message loop.
+        let mut tray = match crate::tray::TrayUi::new() {
+            Ok(tray) => Some(tray),
+            Err(err) => {
+                eprintln!("Tray-Icon konnte nicht erstellt werden: {err}");
+                None
+            }
+        };
+
         // SAFETY: `MSG` is a plain Win32 C struct where all-zero initialization is valid.
         let mut msg: MSG = unsafe { std::mem::zeroed() };
         loop {
@@ -310,7 +322,14 @@ mod platform {
                 TranslateMessage(&msg);
                 DispatchMessageW(&msg);
             }
+            if let Some(tray) = tray.as_mut()
+                && !tray.pump()
+            {
+                // SAFETY: Posting `WM_QUIT` to the current thread's queue ends the loop above.
+                unsafe { PostQuitMessage(0) };
+            }
         }
+        drop(tray);
 
         if notify1 != 0 {
             // SAFETY: `notify1` is a valid non-zero handle returned by `RegisterPowerSettingNotification`.
@@ -636,8 +655,15 @@ mod platform {
 }
 
 /// Runs the blocking OS display/power event loop until terminated.
+///
+/// Saved settings are loaded first. A non-default `restore` (from `--static`) overrides the
+/// saved restore mode for this run only.
 pub fn run_background_monitor(hide_console: bool, restore: RestoreMode) -> Result<(), GuardError> {
-    store_restore_mode(restore);
+    let mut settings = crate::settings::load_settings();
+    if restore != RestoreMode::Native {
+        settings.restore = restore;
+    }
+    apply_runtime_settings(&settings);
     platform::run_background_monitor(hide_console)
 }
 

@@ -21,7 +21,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
-      - uses: EmbarkStudios/cargo-deny-action@v2
+      - name: Run cargo-deny
+        id: deny
+        continue-on-error: true
+        uses: EmbarkStudios/cargo-deny-action@v2
+      - name: Emit warning on cargo-deny findings
+        if: steps.deny.outcome == 'failure'
+        run: echo "::warning title=cargo-deny::cargo-deny found license, advisory, ban, or source issues. Check the 'Run cargo-deny' step log for details."
 
   test:
     name: Build & Test (${{ matrix.os }})

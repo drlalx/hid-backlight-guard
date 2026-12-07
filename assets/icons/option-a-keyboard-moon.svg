@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <!-- Option A: keyboard with a moon for "display off" -->
+  <rect x="0" y="0" width="256" height="256" rx="48" fill="#1B2430"/>
+  <rect x="34" y="84" width="188" height="96" rx="16" fill="none" stroke="#E6EDF3" stroke-width="12"/>
+  <g fill="#E6EDF3">
+    <rect x="56" y="104" width="22" height="16" rx="4"/>
+    <rect x="86" y="104" width="22" height="16" rx="4"/>
+    <rect x="116" y="104" width="22" height="16" rx="4"/>
+    <rect x="146" y="104" width="22" height="16" rx="4"/>
+    <rect x="176" y="104" width="22" height="16" rx="4"/>
+    <rect x="62" y="132" width="132" height="16" rx="4"/>
+  </g>
+  <path d="M206 44 a26 26 0 1 0 22 40 a21 21 0 1 1 -22 -40z" fill="#7AA2F7"/>
+</svg>

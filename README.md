@@ -64,6 +64,9 @@ hid-backlight-guard.exe --on --static 255,255,255
 
 # Start background display/power monitor (default when no flags are given)
 hid-backlight-guard.exe --background
+# Windows: a tray icon in the notification area offers the settings menu
+# (monitoring on/off, restore color, autostart, quit). Settings are stored in
+# %APPDATA%\hid-backlight-guard\settings.ini
 hid-backlight-guard.exe --background --silent
 
 # Manage Windows autostart in HKCU\Software\Microsoft\Windows\CurrentVersion\Run
