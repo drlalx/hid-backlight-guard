@@ -19,7 +19,7 @@ tray-icon = "0.24"
 windows-registry = "0.101"
 
 [target.'cfg(windows)'.dependencies.windows-sys]
-version = "0.61"
+version = "0.101"
 features = [
     "Win32_Foundation",
     "Win32_Graphics_Gdi",
